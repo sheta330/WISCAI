@@ -1,0 +1,160 @@
+{
+  "_description": "Test Case 4: Error scenarios - حالات الخطأ والتحذيرات",
+  "_scenarios": [
+    "Insufficient stock",
+    "Credit limit exceeded", 
+    "Unknown contact",
+    "Unknown product",
+    "Price variance too high"
+  ],
+  
+  "scenario_1_insufficient_stock": {
+    "name": "مخزون غير كافي",
+    "input": {
+      "user_speech": "بعت 200 كرتونة بيبسي لمحمد"
+    },
+    "entity_resolution": {
+      "products": [
+        {
+          "mentioned_name": "بيبسي",
+          "parsed_quantity": 4800,
+          "matched": true,
+          "warehouse_stock": 500
+        }
+      ]
+    },
+    "expected_error": {
+      "agent": "04_invoice_builder",
+      "error_code": "INSUFFICIENT_STOCK",
+      "error_message": "رصيد بيبسي غير كافي (مطلوب 4800، متاح 500)",
+      "resolution_options": [
+        {"action": "REDUCE_QTY", "suggested_quantity": 500},
+        {"action": "CHECK_OTHER_WAREHOUSE"},
+        {"action": "BACKORDER", "backorder_quantity": 4300},
+        {"action": "CANCEL"}
+      ]
+    }
+  },
+  
+  "scenario_2_credit_limit_exceeded": {
+    "name": "تجاوز ليميت الائتمان",
+    "input": {
+      "user_speech": "سلفت محمد 8000 جنيه"
+    },
+    "entity_resolution": {
+      "contacts": [
+        {
+          "matched": true,
+          "current_balance": 3500,
+          "credit_limit": 10000
+        }
+      ]
+    },
+    "loan_calculation": {
+      "requested": 8000,
+      "projected_balance": 11500,
+      "limit": 10000,
+      "excess": 1500
+    },
+    "expected_error": {
+      "agent": "06_validation_confirm",
+      "error_code": "CREDIT_LIMIT_EXCEEDED",
+      "error_message": "السلفة ستتجاوز ليميت محمد بـ 1500 جنيه",
+      "severity": "ERROR",
+      "can_proceed": false,
+      "resolution_options": [
+        {"action": "REDUCE_AMOUNT", "max_allowed": 6500},
+        {"action": "INCREASE_LIMIT", "requires_approval": true},
+        {"action": "REQUIRE_PAYMENT", "suggested_payment": 1500},
+        {"action": "CANCEL"}
+      ]
+    }
+  },
+  
+  "scenario_3_unknown_contact": {
+    "name": "جهة اتصال غير معروفة",
+    "input": {
+      "user_speech": "سلفت خالد 3000 جنيه"
+    },
+    "entity_resolution": {
+      "contacts": [
+        {
+          "mentioned_name": "خالد",
+          "matched": false,
+          "similar_contacts": [
+            {"name": "خالد محمود", "similarity": 0.85},
+            {"name": "خالد عبدالله", "similarity": 0.72}
+          ]
+        }
+      ]
+    },
+    "expected_action": {
+      "agent": "02_entity_resolver",
+      "action": "ASK_CLARIFICATION",
+      "message": "عايز تضيف خالد جديد ولا تقصد واحد من دول؟",
+      "options": [
+        {"action": "CREATE_NEW", "label": "إضافة خالد جديد"},
+        {"action": "USE_EXISTING", "contact_id": "contact-xxx", "label": "خالد محمود"},
+        {"action": "USE_EXISTING", "contact_id": "contact-yyy", "label": "خالد عبدالله"}
+      ]
+    }
+  },
+  
+  "scenario_4_unknown_product": {
+    "name": "منتج غير معروف",
+    "input": {
+      "user_speech": "اشتريت 10 علب كوكاكولا"
+    },
+    "entity_resolution": {
+      "products": [
+        {
+          "mentioned_name": "كوكاكولا",
+          "matched": false,
+          "similar_products": [
+            {"name": "بيبسي", "similarity": 0.60},
+            {"name": "سفن أب", "similarity": 0.45}
+          ],
+          "global_catalog_match": true,
+          "global_product_id": "global-777"
+        }
+      ]
+    },
+    "expected_action": {
+      "agent": "02_entity_resolver",
+      "action": "ASK_CLARIFICATION",
+      "message": "كوكاكولا مش موجود في منتجاتك. عايز تضيفه؟",
+      "options": [
+        {"action": "CREATE_PRODUCT", "label": "إضافة كوكاكولا", "link_to_global": "global-777"},
+        {"action": "USE_SIMILAR", "product_id": "product-xxx", "label": "استخدام بيبسي بدلاً منه"},
+        {"action": "CANCEL", "label": "إلغاء"}
+      ]
+    }
+  },
+  
+  "scenario_5_price_variance": {
+    "name": "اختلاف كبير في السعر",
+    "input": {
+      "user_speech": "اشتريت 10 كراتين بيبسي بـ 4000 جنيه"
+    },
+    "price_analysis": {
+      "mentioned_total": 4000,
+      "calculated_unit_price": 16.67,
+      "default_unit_price": 25.00,
+      "variance": -33.3,
+      "variance_percent": 33.3
+    },
+    "expected_warning": {
+      "agent": "04_invoice_builder",
+      "warning_code": "PRICE_VARIANCE_HIGH",
+      "warning_message": "السعر أقل 33% من السعر المعتاد - هل هذا صحيح؟",
+      "severity": "WARNING",
+      "can_proceed": true,
+      "requires_confirmation": true,
+      "details": {
+        "mentioned_price": "16.67 للزجاجة",
+        "usual_price": "25 للزجاجة",
+        "possible_reasons": ["خصم كبير", "سعر قديم", "خطأ في الإدخال"]
+      }
+    }
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "_description": "Test Case 2: Purchase invoice - فاتورة شراء",
+  "_scenario": "User bought products from a supplier",
+  
+  "input": {
+    "user_speech": "اشتريت من أحمد 5 كراتين مياه كبيرة بـ 600 جنيه كاش",
+    "tenant_id": "tenant-123",
+    "user_id": "user-456",
+    "session_context": {
+      "branch_id": "branch-001",
+      "warehouse_id": "warehouse-001"
+    }
+  },
+
+  "expected_flow": {
+    "01_intent_classifier": {
+      "intents": [
+        {
+          "type": "PURCHASE_INVOICE",
+          "priority": 1,
+          "confidence": 0.92,
+          "extracted_text": "اشتريت من أحمد 5 كراتين مياه كبيرة بـ 600 جنيه كاش"
+        }
+      ]
+    },
+    
+    "02_entity_resolver": {
+      "entities": {
+        "contacts": [
+          {
+            "mentioned_name": "أحمد",
+            "matched": true,
+            "contact_id": "contact-101",
+            "full_name": "أحمد محمود"
+          }
+        ],
+        "products": [
+          {
+            "mentioned_name": "مياه كبيرة",
+            "mentioned_quantity": "5 كراتين",
+            "parsed_quantity": 120,
+            "unit": "bottle",
+            "matched": true,
+            "product_id": "product-202",
+            "exact_name": "مياه معدنية 1.5 لتر",
+            "unit_price": 5.00,
+            "warehouse_stock": 200
+          }
+        ],
+        "amounts": [
+          {
+            "value": 600,
+            "currency": "EGP",
+            "type": "PRICE",
+            "is_total": true
+          }
+        ]
+      }
+    },
+    
+    "04_invoice_builder": {
+      "draft": {
+        "type": "PURCHASE_INVOICE",
+        "invoice": {
+          "contact_id": "contact-101",
+          "transaction_type": "PURCHASE",
+          "payment_terms": "CASH",
+          "items": [
+            {
+              "product_id": "product-202",
+              "product_name": "مياه معدنية 1.5 لتر",
+              "quantity": 120,
+              "unit": "bottle",
+              "unit_price": 5.00,
+              "line_total": 600
+            }
+          ],
+          "summary": {
+            "subtotal": 600,
+            "total_tax": 0,
+            "total_amount": 600
+          },
+          "inventory_impact": {
+            "products": [
+              {
+                "product_id": "product-202",
+                "before": 200,
+                "change": 120,
+                "after": 320
+              }
+            ]
+          }
+        }
+      }
+    },
+    
+    "06_validation_confirm": {
+      "validation": {
+        "status": "VALID",
+        "can_proceed": true
+      },
+      "user_confirmation_prompt": {
+        "title": "تأكيد فاتورة شراء",
+        "message": "هل تريد تسجيل شراء 5 كراتين مياه من أحمد بـ 600 جنيه كاش؟",
+        "details": [
+          "الكمية: 120 زجاجة (5 كراتين × 24)",
+          "السعر: 5 جنيه للزجاجة",
+          "الإجمالي: 600 جنيه",
+          "الدفع: كاش"
+        ]
+      }
+    }
+  },
+  
+  "notes": [
+    "Quantity parsing: 5 كراتين = 5 × 24 = 120 bottles",
+    "Price verification: 600 ÷ 120 = 5 EGP/unit ✓",
+    "Cash payment: No alerts needed for payment reminders"
+  ]
+}

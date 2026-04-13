@@ -1,0 +1,266 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WISC Entity Types",
+  "description": "Entity types and resolution rules for the WISC system",
+  "type": "object",
+  "definitions": {
+    "entityType": {
+      "type": "object",
+      "required": ["type", "db_table", "matching_fields", "creation_allowed"],
+      "properties": {
+        "type": { "type": "string" },
+        "db_table": { "type": "string" },
+        "db_schema": { "type": "string" },
+        "matching_fields": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "creation_allowed": { "type": "boolean" },
+        "required_for_creation": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "fuzzy_matching": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "threshold": { "type": "number", "minimum": 0, "maximum": 1 },
+            "algorithm": { "type": "string" }
+          }
+        },
+        "validation_rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "field": { "type": "string" },
+              "rule": { "type": "string" },
+              "error_message": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "properties": {
+    "entity_types": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/entityType" }
+    }
+  },
+  "entity_types": [
+    {
+      "type": "contact",
+      "db_table": "Contacts",
+      "db_schema": "dbo",
+      "matching_fields": ["Name", "Phone", "Email"],
+      "creation_allowed": true,
+      "required_for_creation": ["Name"],
+      "fuzzy_matching": {
+        "enabled": true,
+        "threshold": 0.7,
+        "algorithm": "levenshtein"
+      },
+      "validation_rules": [
+        {
+          "field": "Name",
+          "rule": "required",
+          "error_message": "اسم العميل مطلوب"
+        },
+        {
+          "field": "Phone",
+          "rule": "unique_if_present",
+          "error_message": "رقم التليفون مستخدم من قبل"
+        }
+      ]
+    },
+    {
+      "type": "product",
+      "db_table": "TenantProducts",
+      "db_schema": "dbo",
+      "matching_fields": ["Name", "Barcode", "Code"],
+      "creation_allowed": true,
+      "required_for_creation": ["Name", "Unit"],
+      "fuzzy_matching": {
+        "enabled": true,
+        "threshold": 0.8,
+        "algorithm": "levenshtein"
+      },
+      "validation_rules": [
+        {
+          "field": "Name",
+          "rule": "required",
+          "error_message": "اسم المنتج مطلوب"
+        }
+      ],
+      "linked_to_global": true,
+      "global_table": "GlobalProducts"
+    },
+    {
+      "type": "branch",
+      "db_table": "Branches",
+      "db_schema": "dbo",
+      "matching_fields": ["Name", "Code"],
+      "creation_allowed": false,
+      "required_for_creation": [],
+      "fuzzy_matching": {
+        "enabled": true,
+        "threshold": 0.9,
+        "algorithm": "exact_preferred"
+      },
+      "validation_rules": [],
+      "note": "Branches must exist in system - user cannot create new"
+    },
+    {
+      "type": "warehouse",
+      "db_table": "Warehouses",
+      "db_schema": "dbo",
+      "matching_fields": ["Name"],
+      "creation_allowed": false,
+      "required_for_creation": [],
+      "fuzzy_matching": {
+        "enabled": true,
+        "threshold": 0.9,
+        "algorithm": "exact_preferred"
+      },
+      "validation_rules": [],
+      "note": "Warehouses must exist in system - user cannot create new"
+    },
+    {
+      "type": "unit",
+      "db_table": "TenantProductUnits",
+      "db_schema": "dbo",
+      "matching_fields": ["UnitName"],
+      "creation_allowed": false,
+      "required_for_creation": [],
+      "fuzzy_matching": {
+        "enabled": true,
+        "threshold": 0.95,
+        "algorithm": "exact"
+      },
+      "validation_rules": [],
+      "note": "Units are pre-defined system values"
+    },
+    {
+      "type": "expense_category",
+      "db_table": "ExpenseCategories",
+      "db_schema": "dbo",
+      "matching_fields": ["Name"],
+      "creation_allowed": false,
+      "required_for_creation": [],
+      "fuzzy_matching": {
+        "enabled": true,
+        "threshold": 0.85,
+        "algorithm": "levenshtein"
+      },
+      "validation_rules": [],
+      "note": "Expense categories are pre-defined"
+    }
+  ],
+  "quantity_parsing_rules": [
+    {
+      "arabic_term": "كراتين",
+      "singular": "كرتونة",
+      "default_conversion": 24,
+      "unit": "bottle",
+      "applies_to": ["beverages", "packaged_goods"]
+    },
+    {
+      "arabic_term": "علب",
+      "singular": "علبة",
+      "default_conversion": 1,
+      "unit": "unit",
+      "applies_to": ["all"]
+    },
+    {
+      "arabic_term": "شكاير",
+      "singular": "شيكارة",
+      "default_conversion": 50,
+      "unit": "kg",
+      "applies_to": ["grains", "sugar", "bulk_goods"]
+    },
+    {
+      "arabic_term": "طن",
+      "singular": "طن",
+      "default_conversion": 1000,
+      "unit": "kg",
+      "applies_to": ["bulk_goods", "raw_materials"]
+    },
+    {
+      "arabic_term": "كيلو",
+      "singular": "كيلو",
+      "default_conversion": 1,
+      "unit": "kg",
+      "applies_to": ["all"]
+    },
+    {
+      "arabic_term": "جرام",
+      "singular": "جرام",
+      "default_conversion": 0.001,
+      "unit": "kg",
+      "applies_to": ["spices", "small_items"]
+    },
+    {
+      "arabic_term": "لتر",
+      "singular": "لتر",
+      "default_conversion": 1,
+      "unit": "liter",
+      "applies_to": ["liquids"]
+    },
+    {
+      "arabic_term": "نص",
+      "singular": "نص",
+      "default_conversion": 0.5,
+      "unit": "variable",
+      "applies_to": ["all"],
+      "note": "Must combine with unit (e.g., 'نص كرتونة')"
+    },
+    {
+      "arabic_term": "ربع",
+      "singular": "ربع",
+      "default_conversion": 0.25,
+      "unit": "variable",
+      "applies_to": ["all"],
+      "note": "Must combine with unit"
+    }
+  ],
+  "amount_parsing_rules": {
+    "currency_markers": [
+      "جنيه",
+      "جنييه",
+      "egp",
+      "pound",
+      "£",
+      "جم",
+      "ريال",
+      "دولار",
+      "$"
+    ],
+    "number_formats": [
+      {
+        "pattern": "digits_only",
+        "example": "5000",
+        "parser": "parse_int"
+      },
+      {
+        "pattern": "with_comma",
+        "example": "5,000",
+        "parser": "remove_commas_parse"
+      },
+      {
+        "pattern": "arabic_text",
+         "example": "خمسة آلاف",
+        "parser": "text_to_number"
+      }
+    ],
+    "ambiguous_amounts": {
+      "description": "When multiple amounts found, determine which is which",
+      "rules": [
+        "Amount after 'بـ' or 'ب' is typically total",
+        "Amount before currency is the value",
+        "Amount in loan context = loan principal",
+        "Amount in purchase with quantity = unit price or total"
+      ]
+    }
+  }
+}

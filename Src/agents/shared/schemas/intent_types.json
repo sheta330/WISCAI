@@ -1,0 +1,207 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WISC Intent Types",
+  "description": "Supported intent types for the WISC multi-agent system",
+  "type": "object",
+  "definitions": {
+    "intentType": {
+      "type": "object",
+      "required": ["code", "name_ar", "name_en", "priority", "keywords"],
+      "properties": {
+        "code": { "type": "string" },
+        "name_ar": { "type": "string" },
+        "name_en": { "type": "string" },
+        "priority": { "type": "string", "enum": ["HIGH", "MEDIUM", "LOW"] },
+        "keywords": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "related_entities": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "requires_contact": { "type": "boolean" },
+        "requires_amount": { "type": "boolean" },
+        "can_combine_with": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    }
+  },
+  "properties": {
+    "intents": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/intentType" }
+    }
+  },
+  "intents": [
+    {
+      "code": "LOAN_ADVANCE",
+      "name_ar": "سلفة / قرض",
+      "name_en": "Loan / Advance",
+      "priority": "HIGH",
+      "keywords": [
+        "سلفت",
+        "سلفة",
+        "أقرضت",
+        "قرض",
+        "دين",
+        "اديته",
+        "دفعت له",
+        "سلفني",
+        "اقرضني",
+        "اعطيته"
+      ],
+      "related_entities": ["contact", "amount", "date"],
+      "requires_contact": true,
+      "requires_amount": true,
+      "can_combine_with": ["PURCHASE_INVOICE", "SALE_INVOICE"]
+    },
+    {
+      "code": "LOAN_REPAYMENT",
+      "name_ar": "سداد سلفة",
+      "name_en": "Loan Repayment",
+      "priority": "HIGH",
+      "keywords": [
+        "سددت",
+        "رديت",
+        "دفع",
+        "قسط",
+        "سداد",
+        "خلصت",
+        "سدد",
+        "رد",
+        "دفعت له"
+      ],
+      "related_entities": ["contact", "amount", "loan_reference"],
+      "requires_contact": true,
+      "requires_amount": true,
+      "can_combine_with": []
+    },
+    {
+      "code": "SALE_INVOICE",
+      "name_ar": "فاتورة بيع",
+      "name_en": "Sales Invoice",
+      "priority": "MEDIUM",
+      "keywords": [
+        "بعت",
+        "بيع",
+        "فاتورة بيع",
+        "حولت له",
+        "باع",
+        "اشتري مني",
+        "اخد مني",
+        "سحب",
+        "صرفت له"
+      ],
+      "related_entities": ["contact", "product", "quantity", "price"],
+      "requires_contact": true,
+      "requires_amount": false,
+      "can_combine_with": ["LOAN_ADVANCE", "LOAN_REPAYMENT"]
+    },
+    {
+      "code": "PURCHASE_INVOICE",
+      "name_ar": "فاتورة شراء",
+      "name_en": "Purchase Invoice",
+      "priority": "MEDIUM",
+      "keywords": [
+        "اشتريت",
+        "شراء",
+        "فاتورة شراء",
+        "جبت منه",
+        "اخدت منه",
+        "وصلني",
+        "شرا",
+        "اشتريت من"
+      ],
+      "related_entities": ["contact", "product", "quantity", "price"],
+      "requires_contact": true,
+      "requires_amount": false,
+      "can_combine_with": ["LOAN_ADVANCE", "LOAN_REPAYMENT"]
+    },
+    {
+      "code": "INVENTORY_ADJUST",
+      "name_ar": "تعديل مخزون",
+      "name_en": "Inventory Adjustment",
+      "priority": "LOW",
+      "keywords": [
+        "جرد",
+        "كسر",
+        "هالك",
+        "نقص",
+        "زيادة",
+        "اتلف",
+        "سرقة",
+        "تالف",
+        "عدة",
+        "جردت"
+      ],
+      "related_entities": ["product", "quantity", "warehouse", "reason"],
+      "requires_contact": false,
+      "requires_amount": false,
+      "can_combine_with": []
+    },
+    {
+      "code": "EXPENSE",
+      "name_ar": "مصروف",
+      "name_en": "Expense",
+      "priority": "MEDIUM",
+      "keywords": [
+        "مصروف",
+        "دفعت",
+        "ايجار",
+        "فاتورة كهربا",
+        "فاتورة مياه",
+        "فاتورة تليفون",
+        "مصاريف",
+        "صرفت"
+      ],
+      "related_entities": ["expense_category", "amount", "date"],
+      "requires_contact": false,
+      "requires_amount": true,
+      "can_combine_with": []
+    },
+    {
+      "code": "TRANSFER",
+      "name_ar": "تحويل",
+      "name_en": "Transfer",
+      "priority": "LOW",
+      "keywords": [
+        "حولت",
+        "تحويل",
+        "من خزنة",
+        "لخزنة",
+        "من حساب",
+        "لحساب",
+        "نقلت",
+        "نقل"
+      ],
+      "related_entities": ["from_warehouse", "to_warehouse", "amount", "product"],
+      "requires_contact": false,
+      "requires_amount": true,
+      "can_combine_with": []
+    },
+    {
+      "code": "QUERY",
+      "name_ar": "استعلام",
+      "name_en": "Query / Report",
+      "priority": "LOW",
+      "keywords": [
+        "عايز أعرف",
+        "كم",
+        "تقرير",
+        "رصيد",
+        "كشف",
+        "احصائية",
+        "عرض",
+        "شوف لي",
+        "ابغى اعرف"
+      ],
+      "related_entities": ["contact", "product", "date_range"],
+      "requires_contact": false,
+      "requires_amount": false,
+      "can_combine_with": []
+    }
+  ]
+}

@@ -1,0 +1,236 @@
+{
+  "_description": "Test Case 3: Combined loan + purchase - سلفة + فاتورة (السيناريو الأكثر تعقيداً)",
+  "_scenario": "User gave loan AND bought products from same person - needs netting option",
+  
+  "input": {
+    "user_speech": "سلفت محمد 5000 جنيه واشتريت منه 3 كراتين بيبسي بـ 1800",
+    "tenant_id": "tenant-123",
+    "user_id": "user-456",
+    "session_context": {
+      "branch_id": "branch-001",
+      "warehouse_id": "warehouse-001"
+    }
+  },
+
+  "expected_flow": {
+    "01_intent_classifier": {
+      "intents": [
+        {
+          "type": "LOAN_ADVANCE",
+          "priority": 1,
+          "confidence": 0.94,
+          "extracted_text": "سلفت محمد 5000 جنيه",
+          "position_in_speech": "start"
+        },
+        {
+          "type": "PURCHASE_INVOICE",
+          "priority": 2,
+          "confidence": 0.88,
+          "extracted_text": "اشتريت منه 3 كراتين بيبسي بـ 1800",
+          "position_in_speech": "end"
+        }
+      ],
+      "primary_intent": "LOAN_ADVANCE",
+      "requires_sequential_processing": true,
+      "notes": "Same contact (محمد) in both intents - potential for netting"
+    },
+    
+    "02_entity_resolver": {
+      "entities": {
+        "contacts": [
+          {
+            "mentioned_name": "محمد",
+            "matched": true,
+            "contact_id": "contact-789",
+            "full_name": "محمد أحمد علي",
+            "credit_limit": 10000,
+            "current_balance": 3500,
+            "appears_in_intents": ["LOAN_ADVANCE", "PURCHASE_INVOICE"]
+          }
+        ],
+        "products": [
+          {
+            "mentioned_name": "بيبسي",
+            "mentioned_quantity": "3 كراتين",
+            "parsed_quantity": 72,
+            "unit": "bottle",
+            "matched": true,
+            "product_id": "product-303",
+            "exact_name": "بيبسي 330ml",
+            "unit_price": 25.00,
+            "warehouse_stock": 150
+          }
+        ],
+        "amounts": [
+          {
+            "value": 5000,
+            "currency": "EGP",
+            "type": "LOAN",
+            "associated_intent": "LOAN_ADVANCE"
+          },
+          {
+            "value": 1800,
+            "currency": "EGP",
+            "type": "PRICE",
+            "associated_intent": "PURCHASE_INVOICE",
+            "is_total": true
+          }
+        ]
+      },
+      "special_flags": {
+        "same_contact_in_multiple_intents": true,
+        "netting_opportunity": true
+      }
+    },
+    
+    "03_loan_advance": {
+      "draft": {
+        "type": "LOAN_ADVANCE",
+        "loan": {
+          "contact_id": "contact-789",
+          "principal_amount": 5000,
+          "total_amount": 5000,
+          "projected_balance": {
+            "before": 3500,
+            "after": 8500,
+            "remaining_credit": 1500
+          }
+        }
+      }
+    },
+    
+    "04_invoice_builder": {
+      "draft": {
+        "type": "PURCHASE_INVOICE",
+        "invoice": {
+          "contact_id": "contact-789",
+          "transaction_type": "PURCHASE",
+          "payment_terms": "CREDIT",
+          "items": [
+            {
+              "product_id": "product-303",
+              "quantity": 72,
+              "unit_price": 25.00,
+              "line_total": 1800
+            }
+          ],
+          "summary": {
+            "total_amount": 1800
+          },
+          "can_net_with_loan": true,
+          "netting_calculation": {
+            "gross_loan": 5000,
+            "gross_invoice": 1800,
+            "net_amount": 3200
+          }
+        }
+      }
+    },
+    
+    "05_notification_alert": {
+      "alerts": {
+        "loan_alerts": [
+          {
+            "type": "LOAN_DUE_REMINDER",
+            "trigger_date": "2026-04-30",
+            "message": "تذكير: سلفة محمد مستحقة بعد أسبوع"
+          }
+        ],
+        "credit_alerts": [
+          {
+            "type": "CREDIT_LIMIT_WARNING",
+            "priority": "HIGH",
+            "message": "محمد وصل 85% من ليميت الائتمان بعد السلفة"
+          }
+        ],
+        "inventory_alerts": [
+          {
+            "type": "REORDER_SUGGESTION",
+            "message": "بيبسي هيوصل للحد الأدنى بعد 4 أيام",
+            "suggested_action": "اطلب 150+ وحدة الجاي"
+          }
+        ]
+      }
+    },
+    
+    "06_validation_confirm": {
+      "validation": {
+        "status": "WARNING",
+        "can_proceed": true,
+        "checks": {
+          "cross_transaction": {
+            "same_contact": true,
+            "netting_possible": true
+          }
+        }
+      },
+      "netting_analysis": {
+        "available": true,
+        "gross_loan": 5000,
+        "gross_invoice": 1800,
+        "net_amount": 3200,
+        "same_contact": true,
+        "same_day": true,
+        "recommended": "NET",
+        "explanation": "نفس الشخص في نفس اليوم - Netting يبسط الحسابات"
+      },
+      "user_confirmation_prompt": {
+        "title": "خيارات التنفيذ",
+        "message": "عندك خيارين لتنفيذ المعاملة مع محمد:",
+        "options": [
+          {
+            "id": "GROSS",
+            "label": "تنفيذ منفصل (تفصيلي)",
+            "description": "• سلفة: +5000 (محمد يدينك)",
+            "details": [
+              "• فاتورة شراء: -1800 (تدفع لمحمد)",
+              "• النتيجة: محمد مدين لك بـ 3200",
+              "• تسجيل كامل للمعاملات"
+            ]
+          },
+          {
+            "id": "NET",
+            "label": "تنفيذ صافي (مبسط)",
+            "recommended": true,
+            "description": "• صافي السلفة: 3200 فقط",
+            "details": [
+              "• محمد يصبح مدين لك بـ 3200",
+              "• تسجيل واحد فقط",
+              "• أسهل في المتابعة"
+            ]
+          }
+        ],
+        "warnings": ["محمد وصل 85% من ليميت الائتمان"],
+        "actions": ["CONFIRM_GROSS", "CONFIRM_NET", "MODIFY", "CANCEL"]
+      },
+      "final_payload_if_gross": {
+        "transactions": [
+          {"type": "LOAN_ADVANCE", "sequence": 1, "data": {...}},
+          {"type": "PURCHASE_INVOICE", "sequence": 2, "data": {...}}
+        ]
+      },
+      "final_payload_if_net": {
+        "transactions": [
+          {
+            "type": "LOAN_ADVANCE",
+            "sequence": 1,
+            "data": {
+              "contact_id": "contact-789",
+              "amount": 3200,
+              "original_gross": 5000,
+              "netted_with_invoice": 1800,
+              "is_net_transaction": true
+            }
+          }
+        ]
+      }
+    }
+  },
+  
+  "key_insights": [
+    "Same contact (محمد) appears in both loan and purchase",
+    "Netting opportunity: 5000 - 1800 = 3200 net",
+    "Credit check: 3500 + 5000 = 8500 (85% of 10000 limit)",
+    "Inventory impact: +72 bottles to stock"
+  ]
+}

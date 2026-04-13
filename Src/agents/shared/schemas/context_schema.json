@@ -1,0 +1,302 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WISC Multi-Agent Context Schema",
+  "description": "Shared context structure for all agents in the WISC system",
+  "type": "object",
+  "required": ["session_id", "status", "original_speech", "tenant_id", "user_id"],
+  "properties": {
+    "session_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique session identifier"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["INIT", "INTENT_DETECTED", "ENTITIES_RESOLVED", "DRAFTS_CREATED", "ALERTS_SCHEDULED", "VALIDATED", "ERROR", "COMPLETED"],
+      "description": "Current state in the agent chain"
+    },
+    "original_speech": {
+      "type": "string",
+      "description": "User's original Arabic speech input"
+    },
+    "tenant_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Tenant identifier for multi-tenancy"
+    },
+    "user_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "User identifier"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Session creation timestamp (ISO8601)"
+    },
+    "intents": {
+      "type": "array",
+      "description": "Detected intents from intent classifier",
+      "items": {
+        "type": "object",
+        "required": ["type", "priority", "confidence"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["LOAN_ADVANCE", "LOAN_REPAYMENT", "SALE_INVOICE", "PURCHASE_INVOICE", "INVENTORY_ADJUST", "EXPENSE", "TRANSFER", "QUERY"]
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Execution order (1=first)"
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Detection confidence score"
+          },
+          "extracted_text": {
+            "type": "string",
+            "description": "Text segment containing this intent"
+          },
+          "position_in_speech": {
+            "type": "string",
+            "enum": ["start", "middle", "end", "full"]
+          }
+        }
+      }
+    },
+    "entities": {
+      "type": "object",
+      "description": "Resolved entities from database",
+      "properties": {
+        "contacts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "mentioned_name": { "type": "string" },
+              "matched": { "type": "boolean" },
+              "contact_id": { "type": "string", "format": "uuid" },
+              "exact_match": { "type": "boolean" },
+              "similarity_score": { "type": "number", "minimum": 0, "maximum": 1 },
+              "full_name": { "type": "string" },
+              "phone": { "type": "string" },
+              "credit_limit": { "type": "number" },
+              "current_balance": { "type": "number" },
+              "actions_available": {
+                "type": "array",
+                "items": { "type": "string", "enum": ["USE_EXISTING", "CREATE_NEW", "SELECT_OTHER"] }
+              }
+            }
+          }
+        },
+        "products": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "mentioned_name": { "type": "string" },
+              "mentioned_quantity": { "type": "string" },
+              "parsed_quantity": { "type": "number" },
+              "unit": { "type": "string" },
+              "matched": { "type": "boolean" },
+              "product_id": { "type": "string", "format": "uuid" },
+              "exact_name": { "type": "string" },
+              "unit_price": { "type": "number" },
+              "warehouse_stock": { "type": "number" },
+              "actions_available": {
+                "type": "array",
+                "items": { "type": "string", "enum": ["USE_EXISTING", "CREATE_NEW", "SELECT_SIMILAR"] }
+              }
+            }
+          }
+        },
+        "branches": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "mentioned_name": { "type": ["string", "null"] },
+              "default_used": { "type": "boolean" },
+              "branch_id": { "type": "string", "format": "uuid" },
+              "name": { "type": "string" }
+            }
+          }
+        },
+        "warehouses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "mentioned_name": { "type": ["string", "null"] },
+              "default_used": { "type": "boolean" },
+              "warehouse_id": { "type": "string", "format": "uuid" },
+              "name": { "type": "string" }
+            }
+          }
+        },
+        "amounts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "value": { "type": "number" },
+              "currency": { "type": "string", "default": "EGP" },
+              "type": { "type": "string", "enum": ["LOAN", "INVOICE", "EXPENSE", "PRICE"] },
+              "parsed_from": { "type": "string" }
+            }
+          }
+        },
+        "dates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "value": { "type": "string", "format": "date" },
+              "parsed_from": { "type": "string" },
+              "type": { "type": "string", "enum": ["DUE_DATE", "START_DATE", "RELATIVE"] }
+            }
+          }
+        }
+      }
+    },
+    "drafts": {
+      "type": "object",
+      "description": "Transaction drafts created by specialized agents",
+      "properties": {
+        "loan": {
+          "type": ["object", "null"],
+          "properties": {
+            "contact_id": { "type": "string", "format": "uuid" },
+            "contact_name": { "type": "string" },
+            "principal_amount": { "type": "number" },
+            "currency": { "type": "string" },
+            "interest_rate": { "type": "number" },
+            "interest_amount": { "type": "number" },
+            "total_amount": { "type": "number" },
+            "loan_type": { "type": "string", "enum": ["SIMPLE", "INSTALLMENT", "INTEREST_BEARING"] },
+            "installments": {
+              "type": "object",
+              "properties": {
+                "enabled": { "type": "boolean" },
+                "number_of_payments": { "type": "integer" },
+                "payment_frequency": { "type": "string" },
+                "first_payment_date": { "type": "string", "format": "date" },
+                "installment_amount": { "type": "number" },
+                "schedule": { "type": "array" }
+              }
+            },
+            "start_date": { "type": "string", "format": "date" },
+            "due_date": { "type": ["string", "null"], "format": "date" },
+            "notes": { "type": "string" },
+            "projected_balance": {
+              "type": "object",
+              "properties": {
+                "before": { "type": "number" },
+                "after": { "type": "number" },
+                "credit_limit": { "type": "number" },
+                "remaining_credit": { "type": "number" }
+              }
+            }
+          }
+        },
+        "invoice": {
+          "type": ["object", "null"],
+          "properties": {
+            "contact_id": { "type": "string", "format": "uuid" },
+            "contact_name": { "type": "string" },
+            "warehouse_id": { "type": "string", "format": "uuid" },
+            "warehouse_name": { "type": "string" },
+            "items": { "type": "array" },
+            "summary": {
+              "type": "object",
+              "properties": {
+                "subtotal": { "type": "number" },
+                "total_discount": { "type": "number" },
+                "total_tax": { "type": "number" },
+                "total_amount": { "type": "number" },
+                "total_quantity": { "type": "number" }
+              }
+            },
+            "transaction_type": { "type": "string", "enum": ["PURCHASE", "SALE"] },
+            "payment_terms": { "type": "string", "enum": ["CASH", "CREDIT", "PARTIAL"] },
+            "due_date": { "type": ["string", "null"], "format": "date" },
+            "inventory_impact": { "type": "object" },
+            "notes": { "type": "string" },
+            "related_loan_id": { "type": ["string", "null"] },
+            "can_net_with_loan": { "type": "boolean" }
+          }
+        },
+        "alerts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "alert_id": { "type": "string", "format": "uuid" },
+              "type": { "type": "string" },
+              "priority": { "type": "string", "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW"] },
+              "trigger_date": { "type": "string" },
+              "message_template": { "type": "string" },
+              "channels": { "type": "array", "items": { "type": "string" } },
+              "status": { "type": "string", "enum": ["SCHEDULED", "TRIGGERED", "SENT", "CANCELLED"] }
+            }
+          }
+        }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "description": "Validation results and errors",
+      "properties": {
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": { "type": "string" },
+              "message": { "type": "string" },
+              "severity": { "type": "string", "enum": ["ERROR", "WARNING"] },
+              "entity": { "type": "string" }
+            }
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": { "type": "string" },
+              "message": { "type": "string" },
+              "suggested_action": { "type": "string" }
+            }
+          }
+        },
+        "confirmations_required": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Processing metadata",
+      "properties": {
+        "agent_chain": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "agent": { "type": "string" },
+              "timestamp": { "type": "string", "format": "date-time" },
+              "status": { "type": "string" }
+            }
+          }
+        },
+        "processing_time_ms": { "type": "integer" },
+        "retry_count": { "type": "integer", "default": 0 }
+      }
+    }
+  }
+}

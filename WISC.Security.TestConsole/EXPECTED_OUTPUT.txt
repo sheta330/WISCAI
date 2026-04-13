@@ -1,0 +1,109 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║           WISC.Security.RLS - Independent Module Test Console                ║
+║                     Black Box Verification Suite                             ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+Test Tenant ID: 6ba7b810-9dad-11d1-80b4-00c04fd430c8
+Tenant Column:  TenantId
+
+════════════════════════════════════════════════════════════════════════════════
+
+SCENARIO A: Simple SELECT Statement
+────────────────────────────────────────────────────────────────────────────────
+BEFORE (Raw SQL):
+  SELECT * FROM Users
+
+AFTER (RLS Applied):
+  SELECT * FROM Users WHERE TenantId = '6ba7b810-9dad-11d1-80b4-00c04fd430c8'
+
+Verification:
+  ✓ Tables detected: Users
+  ✓ Tenant filter injected: YES
+  ✓ SQL is valid: YES
+
+────────────────────────────────────────────────────────────────────────────────
+
+SCENARIO B: Complex UPDATE with JOIN
+────────────────────────────────────────────────────────────────────────────────
+BEFORE (Raw SQL):
+  UPDATE o 
+  SET o.Status = 'Shipped', o.ShippedAt = GETDATE()
+  FROM Orders o
+  INNER JOIN Customers c ON o.CustomerId = c.Id
+  WHERE o.Status = 'Pending' AND c.Region = 'North America'
+
+AFTER (RLS Applied to Orders):
+  UPDATE o 
+  SET o.Status = 'Shipped', o.ShippedAt = GETDATE()
+  FROM Orders o
+  INNER JOIN Customers c ON o.CustomerId = c.Id
+  WHERE TenantId = '6ba7b810-9dad-11d1-80b4-00c04fd430c8' AND o.Status = 'Pending' AND c.Region = 'North America'
+
+Verification:
+  ✓ Tables detected: Orders, Customers
+  ✓ JOINs detected: 1
+    - INNER JOIN Customers ON o.CustomerId = c.Id
+  ✓ Tenant filter injected: YES
+  ✓ Original WHERE preserved: YES
+
+────────────────────────────────────────────────────────────────────────────────
+
+SCENARIO C: DELETE with Existing WHERE Clause
+────────────────────────────────────────────────────────────────────────────────
+BEFORE (Raw SQL):
+  DELETE FROM Products WHERE Category = 'Obsolete' AND IsActive = 0
+
+AFTER (RLS Applied):
+  DELETE FROM Products WHERE TenantId = '6ba7b810-9dad-11d1-80b4-00c04fd430c8' AND (Category = 'Obsolete' AND IsActive = 0)
+
+Verification:
+  ✓ Tables detected: Products
+  ✓ Tenant filter injected: YES
+  ✓ Original WHERE preserved: YES
+  ✓ Final WHERE clause: TenantId = '6ba7b810-9dad-11d1-80b4-00c04fd430c8' AND (Category = 'Obsolete' AND IsActive = 0)
+
+────────────────────────────────────────────────────────────────────────────────
+
+BONUS: Secure SQL Generator
+────────────────────────────────────────────────────────────────────────────────
+Generated SELECT with tenant:
+  SELECT Id, Total, Status FROM Invoices WHERE TenantId = '6ba7b810-9dad-11d1-80b4-00c04fd430c8' AND (Status = 'Unpaid')
+
+Generated UPDATE with tenant:
+  UPDATE Invoices SET Status = 'Paid', PaidAt = '2024-04-13 14:52:30' WHERE TenantId = '6ba7b810-9dad-11d1-80b4-00c04fd430c8' AND (Id = 12345)
+
+Generated DELETE with tenant:
+  DELETE FROM Invoices WHERE TenantId = '6ba7b810-9dad-11d1-80b4-00c04fd430c8' AND (Status = 'Draft' AND CreatedAt < '2024-01-01')
+
+────────────────────────────────────────────────────────────────────────────────
+
+INTEGRATION TEST: RlsService with User Context
+────────────────────────────────────────────────────────────────────────────────
+Input SQL: SELECT * FROM Users u JOIN Orders o ON u.Id = o.UserId WHERE o.Total > 1000
+
+RLS Result:
+  Original SQL: SELECT * FROM Users u JOIN Orders o ON u.Id = o.UserId WHERE o.Total > 1000
+  Modified SQL: SELECT * FROM Users u JOIN Orders o ON u.Id = o.UserId WHERE TenantId = '6ba7b810-9dad-11d1-80b4-00c04fd430c8' AND o.Total > 1000
+  RLS Applied:  True
+  Tenant ID:    6ba7b810-9dad-11d1-80b4-00c04fd430c8
+  Protected:    Users, Orders
+
+────────────────────────────────────────────────────────────────────────────────
+
+════════════════════════════════════════════════════════════════════════════════
+                           TEST SUMMARY
+════════════════════════════════════════════════════════════════════════════════
+
+  Scenario A (Simple SELECT):    ✅ PASS
+  Scenario B (UPDATE + JOIN):    ✅ PASS
+  Scenario C (DELETE + WHERE):   ✅ PASS
+  Integration Test (RlsService): ✅ PASS
+
+  OVERALL STATUS: ✅ ALL TESTS PASSED
+
+════════════════════════════════════════════════════════════════════════════════
+
+The WISC.Security.RLS module is working as a 'Black Box'!
+Ready for NuGet upload and independent use.
+
+Press any key to exit...

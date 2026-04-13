@@ -1,0 +1,186 @@
+{
+  "info": {
+    "_postman_id": "wisc-smart-query-collection",
+    "name": "WISC Smart Query API",
+    "description": "اختبار الـ Speech-to-SQL API مع Login",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"super@test.com\",\n  \"password\": \"123456\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5000/api/auth/login",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["api", "auth", "login"]
+        },
+        "description": "تسجيل الدخول لجلب الـ Token"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// Save token to collection variable",
+              "var jsonData = pm.response.json();",
+              "if (jsonData.token || jsonData.accessToken) {",
+              "    pm.collectionVariables.set(\"auth_token\", jsonData.token || jsonData.accessToken);",
+              "    console.log(\"Token saved successfully\");",
+              "} else {",
+              "    console.log(\"No token found in response\");",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Smart Query - Preview (سلفة)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{auth_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userPrompt\": \"سلفت محمد 5000 جنيه\",\n  \"tableHint\": \"LedgerTransactions\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5000/api/smart-query/preview",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["api", "smart-query", "preview"]
+        },
+        "description": "اختبار: سلفة بسيطة (Preview - مبيExecuteش)"
+      }
+    },
+    {
+      "name": "3. Smart Query - Preview (فاتورة شراء)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{auth_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userPrompt\": \"اشتريت 5 كراتين مياه من محمد بـ 600 جنيه\",\n  \"tableHint\": \"LedgerTransactions\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5000/api/smart-query/preview",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["api", "smart-query", "preview"]
+        },
+        "description": "اختبار: فاتورة شراء مع كميات (Preview)"
+      }
+    },
+    {
+      "name": "4. Smart Query - Preview (دفعة جزئية)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{auth_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userPrompt\": \"اشتريت 10 كراتين مياه بـ 1200 جنيه، دفعت 500 والباقي على شهرين\",\n  \"tableHint\": \"LedgerTransactions\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5000/api/smart-query/preview",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["api", "smart-query", "preview"]
+        },
+        "description": "اختبار: دفعة جزئية مع تقسيط"
+      }
+    },
+    {
+      "name": "5. Smart Query - Execute (فاتورة فعلية)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{auth_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userPrompt\": \"اشتريت 3 كراتين بيبسي من أحمد بـ 1800 جنيه كاش\",\n  \"tableHint\": \"LedgerTransactions\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5000/api/smart-query/execute",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["api", "smart-query", "execute"]
+        },
+        "description": "تنفيذ فعلي: فاتورة شراء (يغير في الـ DB!)"
+      }
+    },
+    {
+      "name": "6. Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/ping",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["ping"]
+        },
+        "description": "فحص إن الباك شغال"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "auth_token",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

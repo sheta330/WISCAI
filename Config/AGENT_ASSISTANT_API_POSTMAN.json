@@ -1,0 +1,380 @@
+{
+  "info": {
+    "name": "AI Agent Assistant API",
+    "description": "Complete API flow for AI Agent Chat System",
+    "version": "1.0.0",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Example 1: Get Agent Response for Invoice Processing",
+      "item": [
+        {
+          "name": "1. Get Today's Agent Response",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has required fields', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData).to.have.property('actions');",
+                  "    pm.expect(jsonData.actions.length).to.be.greaterThan(0);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Sample test user and conversation IDs",
+                  "pm.globals.set('userId', 'user-123');",
+                  "pm.globals.set('conversationId', 'conv-456');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "tenant-a1b2c3d4"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "user-e5f6g7h8"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:5000/api/agent/chat?conversationId=conv-456&userId=user-123",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5000",
+              "path": ["api", "agent", "chat"],
+              "query": [
+                {
+                  "key": "conversationId",
+                  "value": "conv-456"
+                },
+                {
+                  "key": "userId",
+                  "value": "user-123"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Sample Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:5000/api/agent/chat?conversationId=conv-456&userId=user-123",
+                  "protocol": "http",
+                  "host": ["localhost"],
+                  "port": "5000",
+                  "path": ["api", "agent", "chat"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"title\": \"عملية استبدال هاتف (آيفون مقابل سامسونج S24 Ultra) مع تسوية مالية\",\n  \"message\": \"I've found the invoice you requested. You can proceed with the purchase or make specific changes to your accounts, inventory, or stock levels.\",\n  \"summary\": null,\n  \"actions\": [\n    {\n      \"id\": \"purchase_invoice\",\n      \"label\": \"🛒 Purchase Invoice\",\n      \"icon\": \"shopping_cart\",\n      \"color\": \"#6366F1\",\n      \"description\": \"Proceed with purchasing the invoice\",\n      \"confirmRequired\": true,\n      \"operation\": \"COMPLEX\",\n      \"sql\": \"BEGIN TRANSACTION;\\n-- 1. Register iPhone return\\nINSERT INTO LedgerTransactions (Id, TransactionType, ContactId, GrandTotal, Subtotal, Notes, PaymentStatus, TenantId, CreatedAt)\\nVALUES (@ReturnId, 'SALE_RETURN', @ContactId, @IPhonePrice, @IPhonePrice, N'إرجاع آيفون لوجود عيب مصنعي', 'REFUNDED', @TenantId, GETDATE());\\n-- More operations...\\nCOMMIT;\",\n      \"parameters\": [\n        {\n          \"title\": \"معرف المستأجر\",\n          \"name\": \"TenantId\",\n          \"type\": \"uniqueidentifier\",\n          \"value\": null,\n          \"description\": \"معرف حساب المؤسسة\"\n        },\n        {\n          \"title\": \"معرف العميل\",\n          \"name\": \"ContactId\",\n          \"type\": \"uniqueidentifier\",\n          \"value\": null,\n          \"description\": \"معرف العميل إبراهيم خليل\"\n        },\n        {\n          \"title\": \"معرف عملية المرتجع\",\n          \"name\": \"ReturnId\",\n          \"type\": \"uniqueidentifier\",\n          \"value\": null,\n          \"description\": \"معرف سجل الإرجاع\"\n        },\n        {\n          \"title\": \"سعر الآيفون\",\n          \"name\": \"IPhonePrice\",\n          \"type\": \"decimal\",\n          \"value\": null,\n          \"description\": \"قيمة الآيفون المرتجع\"\n        }\n      ]\n    },\n    {\n      \"id\": \"change_account\",\n      \"label\": \"📊 Change in Account\",\n      \"icon\": \"account_balance\",\n      \"color\": \"#FCA5A5\",\n      \"description\": \"Modify account settings\",\n      \"confirmRequired\": false,\n      \"operation\": \"SIMPLE\"\n    },\n    {\n      \"id\": \"change_inventory\",\n      \"label\": \"📦 Change in Inventory\",\n      \"icon\": \"inventory\",\n      \"color\": \"#FBBF24\",\n      \"description\": \"Update inventory levels\",\n      \"confirmRequired\": false,\n      \"operation\": \"SIMPLE\"\n    }\n  ],\n  \"contextData\": {\n    \"todayInvoices\": [\n      {\n        \"id\": \"inv-123\",\n        \"number\": \"INV-123\",\n        \"date\": \"Today\",\n        \"status\": \"pending\"\n      },\n      {\n        \"id\": \"inv-124\",\n        \"number\": \"INV-124\",\n        \"date\": \"Today\",\n        \"status\": \"pending\"\n      }\n    ]\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Example 2: Text Input - Process Invoice",
+      "item": [
+        {
+          "name": "2. Send Text Input",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200 or 202', function () {",
+                  "    pm.expect([200, 202]).to.include(pm.response.code);",
+                  "});",
+                  "",
+                  "pm.test('Response has ackId', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('ackId');",
+                  "    pm.expect(jsonData).to.have.property('status');",
+                  "    pm.globals.set('lastAckId', jsonData.ackId);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "tenant-a1b2c3d4"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "user-e5f6g7h8"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"user-123\",\n  \"conversationId\": \"conv-456\",\n  \"inputType\": \"TEXT\",\n  \"input\": \"بيع 10 شكاير أسمنت للعميل محمود شكك\",\n  \"selectedActionId\": \"purchase_invoice\",\n  \"parameters\": {\n    \"TenantId\": \"a1b2c3d4-e5f6-4789-a012-b3c4d5e6f7g8\",\n    \"ContactId\": \"c4d5e6f7-a8b9-4012-c3d4-e5f6g7h8i9j0\",\n    \"ReturnId\": \"d5e6f7g8-b9c0-4123-d4e5-f6g7h8i9j0k1\",\n    \"SaleId\": \"e6f7g8h9-c0d1-4234-e5f6-g7h8i9j0k1l2\",\n    \"IPhoneProductId\": \"f7g8h9i0-d1e2-4345-f6g7-h8i9j0k1l2m3\",\n    \"SamsungProductId\": \"g8h9i0j1-e2f3-4456-g7h8-i9j0k1l2m3n4\",\n    \"IPhonePrice\": 45000,\n    \"SamsungPrice\": 55000,\n    \"WarehouseId\": \"h9i0j1k2-f3g4-4567-h8i9-j0k1l2m3n4o5\"\n  }\n}\n"
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/agent/process",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5000",
+              "path": ["api", "agent", "process"]
+            }
+          },
+          "response": [
+            {
+              "name": "Processing Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{...}"
+                },
+                "url": {
+                  "raw": "http://localhost:5000/api/agent/process",
+                  "protocol": "http",
+                  "host": ["localhost"],
+                  "port": "5000",
+                  "path": ["api", "agent", "process"]
+                }
+              },
+              "status": "Accepted",
+              "code": 202,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"ackId\": \"ack-789-abc-def\",\n  \"status\": \"PROCESSING\",\n  \"message\": \"جاري معالجة طلبك. سيتم تنفيذ العملية قريباً.\",\n  \"transactionId\": null,\n  \"nextMessage\": null\n}"
+            },
+            {
+              "name": "Success Response (when complete)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{...}"
+                },
+                "url": {
+                  "raw": "http://localhost:5000/api/agent/process",
+                  "protocol": "http",
+                  "host": ["localhost"],
+                  "port": "5000",
+                  "path": ["api", "agent", "process"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"ackId\": \"ack-789-abc-def\",\n  \"status\": \"SUCCESS\",\n  \"message\": \"تمت العملية بنجاح! تم تسجيل استبدال الهاتف والتسوية المالية.\",\n  \"transactionId\": \"txn-result-xyz-123\",\n  \"nextMessage\": \"ماذا تريد أن تفعل بعد ذلك؟\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Example 3: Voice Input - Streaming",
+      "item": [
+        {
+          "name": "3. SignalR Voice Connection",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Tenant-Id",
+                "value": "tenant-a1b2c3d4"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "user-e5f6g7h8"
+              }
+            ],
+            "url": {
+              "raw": "ws://localhost:5001/financialAiHub?access_token=jwt_token_here",
+              "protocol": "ws",
+              "host": ["localhost"],
+              "port": "5001",
+              "path": ["financialAiHub"],
+              "query": [
+                {
+                  "key": "access_token",
+                  "value": "jwt_token_here",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3b. Send Audio Stream (JavaScript example)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-binary"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "// JavaScript code to stream audio via SignalR\nconst connection = new signalR.HubConnectionBuilder()\n    .withUrl('https://localhost:5001/financialAiHub', {\n        accessTokenFactory: () => jwt_token\n    })\n    .withAutomaticReconnect()\n    .build();\n\nawait connection.start();\n\n// Stream audio chunks (16-bit PCM, mono, 16kHz)\nconst audioChunk = new Uint8Array([...]);\nawait connection.invoke('SendAudioStream', {\n    conversationId: 'conv-456',\n    audioData: audioChunk,\n    isEnd: false\n});\n\n// Listen for real-time transcription\nconnection.on('ReceiveTranscription', (transcription) => {\n    console.log('Live transcription:', transcription);\n});\n\n// Signal end of audio\nawait connection.invoke('SendAudioStream', {\n    conversationId: 'conv-456',\n    isEnd: true\n});\n"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Example 4: Error Handling",
+      "item": [
+        {
+          "name": "4. Invalid Parameters",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "tenant-a1b2c3d4"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"user-123\",\n  \"conversationId\": \"conv-456\",\n  \"inputType\": \"TEXT\",\n  \"input\": \"بيع سيارة\",\n  \"selectedActionId\": \"purchase_invoice\",\n  \"parameters\": {\n    \"TenantId\": \"invalid-uuid-format\"\n  }\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/agent/process",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5000",
+              "path": ["api", "agent", "process"]
+            }
+          },
+          "response": [
+            {
+              "name": "Validation Error Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{...}"
+                },
+                "url": {
+                  "raw": "http://localhost:5000/api/agent/process",
+                  "protocol": "http",
+                  "host": ["localhost"],
+                  "port": "5000",
+                  "path": ["api", "agent", "process"]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"error\": \"VALIDATION_ERROR\",\n  \"message\": \"معرف المستأجر غير صحيح. يجب أن يكون UUID صحيح.\",\n  \"details\": [\n    {\n      \"field\": \"TenantId\",\n      \"errorCode\": \"INVALID_GUID\",\n      \"message\": \"الصيغة غير صحيحة\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "4b. Unauthorized (Missing Tenant-Id)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Tenant-Id",
+                "value": "",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:5000/api/agent/chat?conversationId=conv-456&userId=user-123",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5000",
+              "path": ["api", "agent", "chat"]
+            }
+          },
+          "response": [
+            {
+              "name": "Unauthorized Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:5000/api/agent/chat",
+                  "protocol": "http",
+                  "host": ["localhost"],
+                  "port": "5000",
+                  "path": ["api", "agent", "chat"]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }\n              ],\n              \"body\": \"{\n  \\\"error\\\": \\\"UNAUTHORIZED\\\",\n  \\\"message\\\": \\\"معرف المستأجر مطلوب. يجب إرسال رأس X-Tenant-Id.\\\"\n}\"\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}\n"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

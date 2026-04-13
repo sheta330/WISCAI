@@ -1,0 +1,115 @@
+{
+  "_description": "Test Case 1: Simple loan advance - سلفة بسيطة",
+  "_scenario": "User wants to record giving a loan to a contact",
+  
+  "input": {
+    "user_speech": "سلفت محمد 5000 جنيه",
+    "tenant_id": "tenant-123",
+    "user_id": "user-456",
+    "session_context": {
+      "branch_id": "branch-001",
+      "warehouse_id": "warehouse-001",
+      "previous_transactions": []
+    }
+  },
+
+  "expected_flow": {
+    "01_intent_classifier": {
+      "intents": [
+        {
+          "type": "LOAN_ADVANCE",
+          "priority": 1,
+          "confidence": 0.95,
+          "extracted_text": "سلفت محمد 5000 جنيه",
+          "position_in_speech": "full"
+        }
+      ],
+      "primary_intent": "LOAN_ADVANCE"
+    },
+    
+    "02_entity_resolver": {
+      "entities": {
+        "contacts": [
+          {
+            "mentioned_name": "محمد",
+            "matched": true,
+            "contact_id": "contact-789",
+            "full_name": "محمد أحمد علي",
+            "credit_limit": 10000,
+            "current_balance": 3500
+          }
+        ],
+        "amounts": [
+          {
+            "value": 5000,
+            "currency": "EGP",
+            "type": "LOAN",
+            "parsed_from": "5000 جنيه"
+          }
+        ]
+      }
+    },
+    
+    "03_loan_advance": {
+      "draft": {
+        "type": "LOAN_ADVANCE",
+        "loan": {
+          "contact_id": "contact-789",
+          "principal_amount": 5000,
+          "interest_rate": 0,
+          "total_amount": 5000,
+          "loan_type": "SIMPLE",
+          "projected_balance": {
+            "before": 3500,
+            "after": 8500,
+            "remaining_credit": 1500
+          }
+        }
+      }
+    },
+    
+    "05_notification_alert": {
+      "alerts": [
+        {
+          "type": "CREDIT_LIMIT_WARNING",
+          "priority": "HIGH",
+          "message": "محمد وصل 85% من ليميت الائتمان"
+        }
+      ]
+    },
+    
+    "06_validation_confirm": {
+      "validation": {
+        "status": "WARNING",
+        "can_proceed": true,
+        "warnings": ["Credit utilization at 85%"]
+      },
+      "user_confirmation_prompt": {
+        "title": "تأكيد مع تنبيه",
+        "message": "هل تريد تنفيذ سلفة 5000 لمحمد أحمد؟",
+        "warnings": ["محمد وصل 85% من ليميته"]
+      }
+    }
+  },
+  
+  "final_api_payload": {
+    "transactions": [
+      {
+        "type": "LOAN_ADVANCE",
+        "sequence": 1,
+        "data": {
+          "contact_id": "contact-789",
+          "amount": 5000,
+          "interest_rate": 0
+        }
+      }
+    ],
+    "alerts_to_schedule": [
+      {
+        "type": "LOAN_DUE_REMINDER",
+        "trigger_date": "2026-05-30",
+        "message_template": "تذكير: سلفة محمد (5000) مستحقة غداً"
+      }
+    ]
+  }
+}

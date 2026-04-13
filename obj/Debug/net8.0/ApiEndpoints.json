@@ -1,0 +1,508 @@
+[
+  {
+    "ContainingType": "Wisc.Mind.API.Controllers.ManagerController",
+    "Method": "BuildComplexQuery",
+    "RelativePath": "api/Manager/build-query",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "Wisc.Mind.API.Controllers.BuildQueryRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Wisc.Mind.API.Controllers.ManagerController",
+    "Method": "GetRegisteredDatabases",
+    "RelativePath": "api/Manager/databases",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Wisc.Mind.API.Controllers.ManagerController",
+    "Method": "ConductMeeting",
+    "RelativePath": "api/Manager/meeting",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "Wisc.Mind.API.Controllers.ConductMeetingRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Wisc.Mind.API.Controllers.ManagerController",
+    "Method": "ProcessSpeech",
+    "RelativePath": "api/Manager/process",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "Wisc.Mind.API.Controllers.ProcessSpeechRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Wisc.Mind.API.Controllers.ManagerController",
+    "Method": "RegisterDatabase",
+    "RelativePath": "api/Manager/register-database",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "Wisc.Mind.API.Controllers.RegisterDatabaseRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Wisc.Mind.API.Controllers.ManagerController",
+    "Method": "ValidateCrossTable",
+    "RelativePath": "api/Manager/validate",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "Wisc.Mind.API.Controllers.ValidateRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Wisc.Mind.API.Controllers.MetadataEnrichmentController",
+    "Method": "EnrichDatabase",
+    "RelativePath": "api/MetadataEnrichment/enrich/{databaseId}",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "databaseId",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "forceReEnrich",
+        "Type": "System.Boolean",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Wisc.Mind.API.Controllers.MetadataEnrichmentController",
+    "Method": "QuickEnrich",
+    "RelativePath": "api/MetadataEnrichment/quick-enrich/{databaseId}",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "databaseId",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "request",
+        "Type": "Wisc.Mind.API.Controllers.QuickEnrichRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Wisc.Mind.API.Controllers.MetadataEnrichmentController",
+    "Method": "SelfCorrect",
+    "RelativePath": "api/MetadataEnrichment/self-correct/{databaseId}",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "databaseId",
+        "Type": "System.Guid",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Wisc.Mind.API.Controllers.MetadataEnrichmentController",
+    "Method": "GetEnrichmentStatus",
+    "RelativePath": "api/MetadataEnrichment/status/{databaseId}",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "databaseId",
+        "Type": "System.Guid",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Wisc.Mind.API.Controllers.MultiIntentController",
+    "Method": "AnalyzeIntent",
+    "RelativePath": "api/MultiIntent/analyze",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "Wisc.Mind.API.Controllers.AnalyzeRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "Wisc.Mind.API.Controllers.AnalysisResponse",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "Wisc.Mind.API.Controllers.MultiIntentController",
+    "Method": "HealthCheck",
+    "RelativePath": "api/MultiIntent/health",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "Wisc.Mind.API.Controllers.SystemHealthResponse",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "Wisc.Mind.API.Controllers.MultiIntentController",
+    "Method": "ProcessSpeech",
+    "RelativePath": "api/MultiIntent/process",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "Wisc.Mind.API.Controllers.MultiIntentRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "Wisc.Mind.API.Controllers.MultiIntentResponse",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      },
+      {
+        "Type": "Wisc.Mind.API.Controllers.ErrorResponse",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 400
+      },
+      {
+        "Type": "Wisc.Mind.API.Controllers.ErrorResponse",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 500
+      }
+    ]
+  },
+  {
+    "ContainingType": "Wisc.Mind.API.Controllers.SmartQueryController",
+    "Method": "CompareOldAndNew",
+    "RelativePath": "api/SmartQuery/compare",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "Wisc.Mind.API.Controllers.SmartQueryRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Wisc.Mind.API.Controllers.SmartQueryController",
+    "Method": "ExecuteQueryAsync",
+    "RelativePath": "api/SmartQuery/execute",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "Wisc.Mind.API.Controllers.ExecuteQueryRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Wisc.Mind.API.Controllers.SmartQueryController",
+    "Method": "SubmitFeedback",
+    "RelativePath": "api/SmartQuery/feedback",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "Wisc.Mind.API.Controllers.FeedbackRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Wisc.Mind.API.Controllers.SmartQueryController",
+    "Method": "SmartQuery",
+    "RelativePath": "api/SmartQuery/query",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "Wisc.Mind.API.Controllers.SmartQueryRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Wisc.Mind.API.Controllers.SmartQueryController",
+    "Method": "RagQuery",
+    "RelativePath": "api/SmartQuery/rag-query",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "Wisc.Mind.API.Controllers.SmartQueryRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Wisc.Mind.API.Controllers.SmartQueryController",
+    "Method": "RegisterDatabase",
+    "RelativePath": "api/SmartQuery/register",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "Wisc.Mind.API.Controllers.DatabaseRegistrationRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Wisc.Mind.API.Controllers.SmartQueryController",
+    "Method": "GetSchema",
+    "RelativePath": "api/SmartQuery/schema",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "Wisc.Mind.API.Controllers.TestConnectionRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Wisc.Mind.API.Controllers.SmartQueryController",
+    "Method": "TestConnection",
+    "RelativePath": "api/SmartQuery/test-connection",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "Wisc.Mind.API.Controllers.TestConnectionRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Wisc.Mind.API.Controllers.SmartQueryController",
+    "Method": "TestWithMockData",
+    "RelativePath": "api/SmartQuery/test-mock",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "Wisc.Mind.API.Controllers.MockTestRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Wisc.Mind.API.Controllers.EnterpriseQueryController",
+    "Method": "HealthCheck",
+    "RelativePath": "api/v2/enterprise/EnterpriseQuery/health",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "Wisc.Mind.API.Controllers.EnterpriseHealthResponse",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "Wisc.Mind.API.Controllers.EnterpriseQueryController",
+    "Method": "ExecuteQuery",
+    "RelativePath": "api/v2/enterprise/EnterpriseQuery/query",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "Wisc.Mind.API.Controllers.UniversalQueryRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "Wisc.Mind.API.Controllers.EnterpriseQueryResponse",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      },
+      {
+        "Type": "Wisc.Mind.API.Controllers.EnterpriseErrorResponse",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 400
+      },
+      {
+        "Type": "Wisc.Mind.API.Controllers.EnterpriseErrorResponse",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 401
+      },
+      {
+        "Type": "Wisc.Mind.API.Controllers.EnterpriseErrorResponse",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 429
+      },
+      {
+        "Type": "Wisc.Mind.API.Controllers.EnterpriseErrorResponse",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 500
+      }
+    ]
+  },
+  {
+    "ContainingType": "Wisc.Mind.API.Controllers.EnterpriseQueryController",
+    "Method": "GetQueryStatus",
+    "RelativePath": "api/v2/enterprise/EnterpriseQuery/query/{sessionId}/status",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "sessionId",
+        "Type": "System.Guid",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "Wisc.Mind.API.Controllers.EnterpriseQueryStatusResponse",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  }
+]

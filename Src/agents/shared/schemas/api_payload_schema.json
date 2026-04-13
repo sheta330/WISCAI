@@ -1,0 +1,174 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WISC API Payload Schema",
+  "description": "Final API payload schema for backend submission",
+  "type": "object",
+  "required": ["session_id", "tenant_id", "user_id", "transactions"],
+  "properties": {
+    "session_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "tenant_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "user_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "transactions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["type", "sequence", "data"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["LOAN_ADVANCE", "LOAN_REPAYMENT", "SALE_INVOICE", "PURCHASE_INVOICE", "EXPENSE"]
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Execution order within this batch"
+          },
+          "depends_on": {
+            "type": ["integer", "null"],
+            "description": "Sequence number this transaction depends on"
+          },
+          "data": {
+            "type": "object",
+            "description": "Transaction-specific data"
+          }
+        }
+      }
+    },
+    "alerts_to_schedule": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "trigger_date", "message_template"],
+        "properties": {
+          "type": { "type": "string" },
+          "priority": { "type": "string", "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW"] },
+          "trigger_date": { "type": "string" },
+          "trigger_condition": { "type": "string" },
+          "message_template": { "type": "string" },
+          "channels": {
+            "type": "array",
+            "items": { "type": "string", "enum": ["SMS", "PUSH", "IN_APP", "EMAIL"] }
+          },
+          "bound_to": {
+            "type": "object",
+            "properties": {
+              "entity_type": { "type": "string" },
+              "entity_id": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "netting_options": {
+      "type": "object",
+      "properties": {
+        "available": { "type": "boolean" },
+        "net_amount": { "type": "number" },
+        "description": { "type": "string" },
+        "transactions_to_net": {
+          "type": "array",
+          "items": { "type": "integer" }
+        },
+        "contact_id": { "type": "string", "format": "uuid" }
+      }
+    },
+    "options": {
+      "type": "object",
+      "properties": {
+        "skip_alerts": { "type": "boolean", "default": false },
+        "skip_notifications": { "type": "boolean", "default": false },
+        "force_execution": { "type": "boolean", "default": false },
+        "atomic": { "type": "boolean", "default": true }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "original_speech": { "type": "string" },
+        "intents_detected": { "type": "array", "items": { "type": "string" } },
+        "processing_time_ms": { "type": "integer" },
+        "agent_versions": { "type": "object" }
+      }
+    }
+  },
+  "examples": [
+    {
+      "session_id": "550e8400-e29b-41d4-a716-446655440000",
+      "tenant_id": "tenant-123",
+      "user_id": "user-456",
+      "timestamp": "2026-04-02T20:30:00Z",
+      "transactions": [
+        {
+          "type": "LOAN_ADVANCE",
+          "sequence": 1,
+          "depends_on": null,
+          "data": {
+            "contact_id": "contact-789",
+            "amount": 5000,
+            "currency": "EGP",
+            "interest_rate": 0,
+            "notes": "سلفة بدون فوائد"
+          }
+        },
+        {
+          "type": "PURCHASE_INVOICE",
+          "sequence": 2,
+          "depends_on": 1,
+          "data": {
+            "contact_id": "contact-789",
+            "warehouse_id": "warehouse-001",
+            "items": [
+              {
+                "product_id": "product-123",
+                "quantity": 72,
+                "unit_price": 25.00,
+                "discount": 0,
+                "tax_rate": 14
+              }
+            ],
+            "payment_terms": "CREDIT"
+          }
+        }
+      ],
+      "alerts_to_schedule": [
+        {
+          "type": "LOAN_DUE_REMINDER",
+          "priority": "HIGH",
+          "trigger_date": "2026-04-30",
+          "trigger_condition": "2_DAYS_BEFORE_DUE",
+          "message_template": "تذكير: سلفة محمد مستحقة السبت",
+          "channels": ["PUSH"],
+          "bound_to": {
+            "entity_type": "LOAN",
+            "entity_id": "loan-uuid"
+          }
+        }
+      ],
+      "netting_options": {
+        "available": true,
+        "net_amount": 2948,
+        "description": "سلفة 5000 - فاتورة 2052 = صافي 2948",
+        "transactions_to_net": [1, 2],
+        "contact_id": "contact-789"
+      },
+      "options": {
+        "skip_alerts": false,
+        "atomic": true
+      }
+    }
+  ]
+}

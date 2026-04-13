@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>WISC.AI.Mind</AssemblyName>
+    <RootNamespace>WISC.AI.Mind</RootNamespace>
+    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+    <PackageId>WISC.AI.Mind</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>WISC</Authors>
+    <Description>AI Mind for WISC - Natural Language to SQL Translation (Zero Database Required)</Description>
+    <PackageTags>ai;nlp;sql;natural-language;gemini;arabic</PackageTags>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.0" />
+    <PackageReference Include="System.Text.Json" Version="8.0.0" />
+  </ItemGroup>
+
+</Project>
