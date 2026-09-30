@@ -14,6 +14,7 @@
     <!-- ASP.NET Core -->
     <PackageReference Include="Dapper" Version="2.1.35" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="8.0.11" />
+    <PackageReference Include="Microsoft.Identity.Client" Version="4.60.4" />
     <PackageReference Include="Microsoft.SqlServer.TransactSql.ScriptDom" Version="161.9123.0" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
     
